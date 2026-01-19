@@ -1,0 +1,60 @@
+{
+  "@@locale": "ru",
+  "appTitle": "MVP Мессенджер",
+  "welcomeTitle": "Добро пожаловать в MVP",
+  "welcomeSubtitle": "Безопасный обмен сообщениями со сквозным шифрованием",
+  "selectRegion": "Выберите ваш регион",
+  "continueButton": "Продолжить",
+  
+  "loginTitle": "Вход",
+  "registerTitle": "Регистрация",
+  "phone": "Телефон",
+  "password": "Пароль",
+  "name": "Имя",
+  "nickname": "Никнейм",
+  "login": "Войти",
+  "register": "Зарегистрироваться",
+  "dontHaveAccount": "Нет аккаунта?",
+  "alreadyHaveAccount": "Уже есть аккаунт?",
+  
+  "chats": "Чаты",
+  "contacts": "Контакты",
+  "calls": "Звонки",
+  "settings": "Настройки",
+  
+  "search": "Поиск",
+  "typeMessage": "Введите сообщение...",
+  "send": "Отправить",
+  
+  "profile": "Профиль",
+  "editProfile": "Редактировать профиль",
+  "logout": "Выйти",
+  "language": "Язык",
+  "theme": "Тема",
+  "notifications": "Уведомления",
+  "privacy": "Приватность",
+  "security": "Безопасность",
+  
+  "online": "В сети",
+  "offline": "Не в сети",
+  "typing": "печатает...",
+  
+  "error": "Ошибка",
+  "success": "Успешно",
+  "warning": "Предупреждение",
+  "info": "Информация",
+  
+  "cancel": "Отмена",
+  "ok": "ОК",
+  "yes": "Да",
+  "no": "Нет",
+  "delete": "Удалить",
+  "edit": "Изменить",
+  "save": "Сохранить",
+  
+  "regionEurope": "Европа",
+  "regionAsia": "Азия",
+  "regionAmerica": "Америка",
+  "regionAfrica": "Африка",
+  "regionOceania": "Океания"
+}

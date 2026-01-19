@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="KNOT Chat - Secure messaging application with end-to-end encryption">
+  <meta name="theme-color" content="#1976d2">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KNOT Chat">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="shortcut icon" type="image/png" href="favicon.png"/>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+  
+  <script>
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCPRlUABFfIUXsljLXR7T1qeZ8fAQ8XOnQ",
+      authDomain: "mvp--messenger.firebaseapp.com",
+      projectId: "mvp--messenger",
+      storageBucket: "mvp--messenger.firebasestorage.app",
+      messagingSenderId: "906838579066",
+      appId: "1:906838579066:web:acdca14d5f3bbd0e29e8c3",
+      measurementId: "G-60PH0213KC"
+    };
+    
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    
+    // Initialize Analytics
+    if (firebase.analytics) {
+      firebase.analytics();
+    }
+    
+    console.log('🔥 Firebase initialized for web');
+  </script>
+
+  <title>Knot - Secure Messaging</title>
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Use system fonts to avoid external CDN dependencies -->
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    @font-face {
+      font-family: 'Roboto';
+      font-style: normal;
+      font-weight: 400;
+      src: local('Roboto'), local('Segoe UI'), local('Helvetica Neue'), sans-serif;
+    }
+    
+    /* Loader styles */
+    #flutter-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+    }
+    
+    #flutter-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    
+    .loader-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+      margin-bottom: 20px;
+    }
+    
+    .loader-text {
+      color: white;
+      font-size: 18px;
+      font-weight: 500;
+      text-align: center;
+      margin: 0;
+    }
+    
+    .loader-subtitle {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      text-align: center;
+      margin: 10px 0 0 0;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Flutter App Loader -->
+  <div id="flutter-loader">
+    <div class="loader-spinner"></div>
+    <h1 class="loader-text">KNOT</h1>
+    <p class="loader-subtitle">Загрузка приложения...</p>
+  </div>
+  
+  <!-- CanvasKit Loader - Handles offline loading -->
+  <script src="canvaskit_loader.js"></script>
+  
+  <!-- Flutter Bootstrap -->
+  <script src="flutter_bootstrap.js" async></script>
+  
+  <!-- Initialize Flutter with proper configuration -->
+  <script>
+    window.addEventListener('flutter-first-frame', function() {
+      console.log('✅ Flutter app loaded successfully');
+      
+      // Hide loader
+      const loader = document.getElementById('flutter-loader');
+      if (loader) {
+        loader.classList.add('hidden');
+        // Remove from DOM after animation
+        setTimeout(() => {
+          loader.style.display = 'none';
+        }, 500);
+      }
+    });
+    
+    // Fallback error handler
+    window.addEventListener('error', function(event) {
+      if (event.message && event.message.includes('canvaskit')) {
+        console.warn('⚠️ CanvasKit loading failed, HTML renderer will be used');
+      }
+    });
+    
+    // Show loader on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const loader = document.getElementById('flutter-loader');
+      if (loader) {
+        loader.style.display = 'flex';
+      }
+    });
+  </script>
+</body>
+</html>

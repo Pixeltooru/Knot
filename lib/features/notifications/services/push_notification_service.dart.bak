@@ -1,0 +1,275 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../../../core/utils/logger.dart';
+import '../../../data/remote/api_service.dart';
+
+/// Background message handler (must be top-level function)
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Only initialize Firebase on supported platforms
+  if (Platform.isAndroid || Platform.isIOS) {
+    await Firebase.initializeApp();
+    AppLogger.i('Background message received: ${message.messageId}', 'PushNotification');
+  }
+}
+
+/// Push Notification Service using Firebase Cloud Messaging
+class PushNotificationService {
+  static final PushNotificationService _instance = PushNotificationService._internal();
+  factory PushNotificationService() => _instance;
+  PushNotificationService._internal();
+
+  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
+  
+  String? _fcmToken;
+  String? get fcmToken => _fcmToken;
+  
+  final _messageStreamController = StreamController<RemoteMessage>.broadcast();
+  Stream<RemoteMessage> get onMessage => _messageStreamController.stream;
+  
+  ApiService? _apiService;
+  Function(String chatId, String? chatName)? _onNavigateToChat;
+  
+  /// Set API service for token upload
+  void setApiService(ApiService apiService) {
+    _apiService = apiService;
+  }
+  
+  /// Set navigation callback
+  void setNavigationCallback(Function(String chatId, String? chatName) callback) {
+    _onNavigateToChat = callback;
+  }
+
+  /// Check if current platform supports Firebase
+  bool _isPlatformSupported() {
+    return Platform.isAndroid || Platform.isIOS;
+  }
+
+  /// Initialize push notifications
+  Future<void> initialize() async {
+    try {
+      AppLogger.i('Initializing push notifications...', 'PushNotification');
+
+      // Check if platform supports Firebase
+      if (!_isPlatformSupported()) {
+        AppLogger.w('Firebase not supported on this platform (${Platform.operatingSystem})', 'PushNotification');
+        return;
+      }
+
+      // Initialize Firebase
+      await Firebase.initializeApp();
+      AppLogger.i('Firebase initialized', 'PushNotification');
+
+      // Request permission
+      final settings = await _messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+        provisional: false,
+      );
+
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        AppLogger.i('Push notification permission granted', 'PushNotification');
+      } else if (settings.authorizationStatus == AuthorizationStatus.provisional) {
+        AppLogger.i('Push notification provisional permission granted', 'PushNotification');
+      } else {
+        AppLogger.w('Push notification permission denied', 'PushNotification');
+        return;
+      }
+
+      // Initialize local notifications
+      await _initializeLocalNotifications();
+
+      // Get FCM token
+      _fcmToken = await _messaging.getToken();
+      AppLogger.i('FCM Token: $_fcmToken', 'PushNotification');
+
+      // Send initial token to server
+      if (_fcmToken != null) {
+        await _sendTokenToServer(_fcmToken!);
+      }
+      
+      // Listen to token refresh
+      _messaging.onTokenRefresh.listen((newToken) async {
+        _fcmToken = newToken;
+        AppLogger.i('FCM Token refreshed: $newToken', 'PushNotification');
+        await _sendTokenToServer(newToken);
+      });
+
+      // Set background message handler
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+      // Handle foreground messages
+      FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+
+      // Handle notification taps when app is in background
+      FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageOpenedApp);
+
+      // Check if app was opened from a notification
+      final initialMessage = await _messaging.getInitialMessage();
+      if (initialMessage != null) {
+        _handleMessageOpenedApp(initialMessage);
+      }
+
+      AppLogger.i('Push notifications initialized successfully', 'PushNotification');
+    } catch (e, stack) {
+      AppLogger.e('Failed to initialize push notifications', 'PushNotification', e, stack);
+    }
+  }
+
+  /// Initialize local notifications for foreground display
+  Future<void> _initializeLocalNotifications() async {
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const iosSettings = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+
+    const initSettings = InitializationSettings(
+      android: androidSettings,
+      iOS: iosSettings,
+    );
+
+    await _localNotifications.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: _onNotificationTap,
+    );
+
+    // Create notification channel for Android
+    const androidChannel = AndroidNotificationChannel(
+      'mvp_messages',
+      'Messages',
+      description: 'Notifications for new messages',
+      importance: Importance.high,
+      playSound: true,
+    );
+
+    await _localNotifications
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(androidChannel);
+  }
+
+  /// Handle foreground messages
+  void _handleForegroundMessage(RemoteMessage message) {
+    AppLogger.i('Foreground message received: ${message.messageId}', 'PushNotification');
+    
+    // Emit to stream for app to handle
+    _messageStreamController.add(message);
+
+    // Show local notification
+    _showLocalNotification(message);
+  }
+
+  /// Show local notification
+  Future<void> _showLocalNotification(RemoteMessage message) async {
+    final notification = message.notification;
+    final android = message.notification?.android;
+
+    if (notification != null) {
+      await _localNotifications.show(
+        notification.hashCode,
+        notification.title,
+        notification.body,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'mvp_messages',
+            'Messages',
+            channelDescription: 'Notifications for new messages',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: android?.smallIcon ?? '@mipmap/ic_launcher',
+            playSound: true,
+          ),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+        payload: message.data.toString(),
+      );
+    }
+  }
+
+  /// Handle notification tap
+  void _onNotificationTap(NotificationResponse response) {
+    AppLogger.i('Notification tapped: ${response.payload}', 'PushNotification');
+    
+    if (response.payload != null && _onNavigateToChat != null) {
+      try {
+        final data = json.decode(response.payload!);
+        final chatId = data['chat_id']?.toString();
+        final chatName = data['chat_name']?.toString();
+        
+        if (chatId != null) {
+          _onNavigateToChat!(chatId, chatName);
+        }
+      } catch (e) {
+        AppLogger.e('Failed to parse notification payload', 'PushNotification', e);
+      }
+    }
+  }
+
+  /// Handle message opened app (from background)
+  void _handleMessageOpenedApp(RemoteMessage message) {
+    AppLogger.i('Message opened app: ${message.messageId}', 'PushNotification');
+    
+    if (_onNavigateToChat != null) {
+      final chatId = message.data['chat_id']?.toString();
+      final chatName = message.data['chat_name']?.toString();
+      
+      if (chatId != null) {
+        _onNavigateToChat!(chatId, chatName);
+      }
+    }
+  }
+
+  /// Send FCM token to server
+  Future<void> _sendTokenToServer(String token) async {
+    if (_apiService == null) {
+      AppLogger.w('API service not set, skipping token upload', 'PushNotification');
+      return;
+    }
+    
+    try {
+      await _apiService!.registerPush({
+        'token': token,
+        'platform': 'fcm',
+      });
+      AppLogger.i('FCM token sent to server successfully', 'PushNotification');
+    } catch (e) {
+      AppLogger.e('Failed to send FCM token to server', 'PushNotification', e);
+    }
+  }
+
+  /// Subscribe to topic
+  Future<void> subscribeToTopic(String topic) async {
+    try {
+      await _messaging.subscribeToTopic(topic);
+      AppLogger.i('Subscribed to topic: $topic', 'PushNotification');
+    } catch (e) {
+      AppLogger.e('Failed to subscribe to topic: $topic', 'PushNotification', e);
+    }
+  }
+
+  /// Unsubscribe from topic
+  Future<void> unsubscribeFromTopic(String topic) async {
+    try {
+      await _messaging.unsubscribeFromTopic(topic);
+      AppLogger.i('Unsubscribed from topic: $topic', 'PushNotification');
+    } catch (e) {
+      AppLogger.e('Failed to unsubscribe from topic: $topic', 'PushNotification', e);
+    }
+  }
+
+  /// Dispose
+  void dispose() {
+    _messageStreamController.close();
+  }
+}

@@ -1,0 +1,3 @@
+        TOTAL   386788   300336    71356      594   508944    82907    31719    47189
+           TOTAL PSS:   386788            TOTAL RSS:   508944       TOTAL SWAP PSS:      594
+ 3:52:21,08 - Memory check 0 

@@ -1,0 +1,187 @@
+name: knot
+description: "KNOT CLIENT"
+publish_to: 'none'
+
+version: 6.9.6
+
+environment:
+  sdk: ^3.7.2 
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 🎯 STATE MANAGEMENT & ARCHITECTURE
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.3
+  freezed_annotation: ^2.4.1
+
+  # 🗄️ LOCAL DATABASE (ENCRYPTED)
+  isar: ^3.1.0
+  isar_flutter_libs: ^3.1.0
+
+  # 🔐 SECURITY & ENCRYPTION
+  asn1lib: ^1.5.5
+  x25519: ^0.1.1
+  ed25519_edwards: ^0.3.1
+  pointycastle: ^3.9.1
+  crypto: ^3.0.5
+  dart_jsonwebtoken: ^2.4.2
+
+
+
+  # 🌐 NETWORK & API
+  dio: ^5.7.0
+  socket_io_client: ^3.0.2  
+  connectivity_plus: ^7.0.0
+  http: ^1.2.0
+  http_parser: ^4.0.2
+
+  # 💾 FILE & MEDIA HANDLING
+  file_picker: ^10.3.3
+  image_picker: ^1.1.2
+  image: ^4.1.7
+  video_player: ^2.8.3
+  record: ^6.1.2
+  path_provider: ^2.1.2
+  path: ^1.9.0
+  shared_preferences: ^2.2.2
+  
+  # 🔊 AUDIO & SOUND EFFECTS
+  just_audio: ^0.9.36
+
+  # 🎨 UI & ANIMATIONS (Flyer Design System)
+  flutter_chat_ui: ^1.6.15
+  flutter_chat_types: ^3.6.2
+  #flutter_firebase_chat_core: ^1.6.8
+  lottie: ^3.1.2
+  flutter_animate: ^4.5.0
+  shimmer: ^3.0.0
+  photo_view: ^0.15.0
+  cached_network_image: ^3.3.1
+  flutter_cache_manager: ^3.3.1
+  flutter_svg: ^2.0.10+1
+  responsive_framework: ^1.5.1
+  pattern_box: ^0.5.4  # 🎨 Красивые паттерны для фонов
+  mesh_gradient: ^1.3.8  # 🎨 WhatsApp-подобные mesh градиенты
+  chat_bubbles: ^1.7.0  # 💬 Красивые chat bubbles как в WhatsApp
+  
+  # 📱 MESSENGER & FEED LIBRARIES
+  font_awesome_flutter: ^10.7.0  # Иконки для ленты и мессенджера
+  # share: ^2.0.4  # Удалено - используется share_plus вместо
+  intl_phone_number_input: ^0.7.4  # Ввод номера телефона
+  emoji_picker_flutter: ^4.4.0  # Emoji picker для сообщений
+  flutter_reaction_button: ^3.0.0+3  # Facebook-like reactions
+  pull_to_refresh: ^2.0.0  # Pull to refresh для ленты
+  infinite_scroll_pagination: ^5.1.1  # Бесконечная прокрутка для ленты
+  timeago: ^3.6.1  # Форматирование времени (5 минут назад)
+  flutter_staggered_grid_view: ^0.7.0  # Сетка для галереи в ленте
+  # video_thumbnail: ^0.5.6  # УДАЛЕНО - использует устаревший AGP 4.1.0 и jcenter
+  flutter_markdown: ^0.7.3  # Markdown поддержка в сообщениях
+  badges: ^3.1.2  # Бейджи для уведомлений
+  flutter_typeahead: ^5.2.0  # Автодополнение при @mention
+  giphy_get: ^3.6.1+1  # GIF поддержка
+  # image_gallery_saver: ^2.0.3  # УДАЛЕНО - несовместимо с новыми версиями Flutter, используется встроенная функциональность
+
+  # 🔔 NOTIFICATIONS & PUSH
+  flutter_local_notifications: ^19.5.0
+  win_toast: ^0.4.0
+
+  # FIREBASE
+  firebase_core: ^4.2.1
+  firebase_messaging: ^16.0.3
+  firebase_analytics: ^12.0.4
+  firebase_crashlytics: ^5.0.5
+  
+  # WEBVIEW (для Firebase JS SDK на Windows)
+  webview_flutter: ^4.4.2
+  webview_windows: ^0.4.0  # WebView2 для Windows
+  
+  # 🌐 IN-APP BROWSER (для YouTube Music и других сайтов)
+  flutter_inappwebview: ^6.1.5  # Полноценный браузер с поддержкой JavaScript
+
+  # BACKGROUND SERVICES
+  flutter_background_service: ^5.0.10
+  flutter_background_service_android: ^6.2.4
+
+  # 📞 VOICE/VIDEO CALLS (WebRTC)
+  flutter_webrtc: ^1.2.0
+  permission_handler: ^12.0.1
+
+  # 🌍 INTERNATIONALIZATION
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+
+  # 📱 DEVICE & PLATFORM
+  package_info_plus: ^9.0.0
+  device_info_plus: ^12.2.0
+  url_launcher: ^6.2.4
+  share_plus: ^12.0.1
+  app_links: ^6.3.4
+  tray_manager: ^0.5.2
+  window_manager: ^0.5.1
+
+  # 🔧 UTILITIES
+  uuid: ^4.5.1
+  equatable: ^2.0.5
+  collection: ^1.18.0
+  meta: ^1.12.0
+  logger: ^2.0.2+1
+  cupertino_icons: ^1.0.8
+  go_router: ^17.0.0
+  timezone: ^0.10.0
+  
+  # JSON SERIALIZATION
+  json_annotation: ^4.9.0
+  
+  # 🎯 VALIDATION & FORMS
+  form_validator: ^2.1.1
+  validators: ^3.0.0
+  
+  # 🔧 FUNCTIONAL PROGRAMMING & DI
+  dartz: ^0.10.1
+  get_it: ^9.1.1
+  
+  # 📊 LOGGING
+  talker: ^5.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+  build_runner: ^2.4.7
+  riverpod_generator: ^2.3.9
+  freezed: ^2.4.6
+  json_serializable: ^6.7.1
+  isar_generator: ^3.1.0+1
+
+  mocktail: ^1.0.3
+
+  flutter_launcher_icons: ^0.14.4
+flutter:
+  generate: false
+  uses-material-design: true
+
+  assets:
+    - assets/knot_icon.jpg
+    - assets/active.ico
+    - assets/non_active.ico
+    - assets/notification-2-269292.mp3
+    - assets/ui-pop-sound-316482.mp3
+
+
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  windows:
+    generate: true
+    image_path: "assets/knot_icon.jpg"
+    icon_size: 245
+  image_path: "assets/knot_icon.jpg"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/knot_icon.jpg"
+  min_sdk_android: 21

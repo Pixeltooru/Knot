@@ -1,0 +1,208 @@
+{
+  "@@locale": "en",
+  "appTitle": "MVP Messenger",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  
+  "welcomeTitle": "Welcome to MVP",
+  "@welcomeTitle": {
+    "description": "Welcome screen title"
+  },
+  "welcomeSubtitle": "Secure messaging with end-to-end encryption",
+  "@welcomeSubtitle": {
+    "description": "Welcome screen subtitle"
+  },
+  "selectRegion": "Select Your Region",
+  "@selectRegion": {
+    "description": "Region selection prompt"
+  },
+  "continueButton": "Continue",
+  "@continueButton": {
+    "description": "Continue button"
+  },
+  
+  "loginTitle": "Sign In",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "registerTitle": "Sign Up",
+  "@registerTitle": {
+    "description": "Registration screen title"
+  },
+  "phone": "Phone",
+  "@phone": {
+    "description": "Phone field label"
+  },
+  "password": "Password",
+  "@password": {
+    "description": "Password field label"
+  },
+  "name": "Name",
+  "@name": {
+    "description": "Name field label"
+  },
+  "nickname": "Nickname",
+  "@nickname": {
+    "description": "Nickname field label"
+  },
+  "login": "Sign In",
+  "@login": {
+    "description": "Login button"
+  },
+  "register": "Sign Up",
+  "@register": {
+    "description": "Register button"
+  },
+  "dontHaveAccount": "Don't have an account?",
+  "@dontHaveAccount": {
+    "description": "Don't have account prompt"
+  },
+  "alreadyHaveAccount": "Already have an account?",
+  "@alreadyHaveAccount": {
+    "description": "Already have account prompt"
+  },
+  
+  "chats": "Chats",
+  "@chats": {
+    "description": "Chats tab"
+  },
+  "contacts": "Contacts",
+  "@contacts": {
+    "description": "Contacts tab"
+  },
+  "calls": "Calls",
+  "@calls": {
+    "description": "Calls tab"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings tab"
+  },
+  
+  "search": "Search",
+  "@search": {
+    "description": "Search placeholder"
+  },
+  "typeMessage": "Type a message...",
+  "@typeMessage": {
+    "description": "Message input placeholder"
+  },
+  "send": "Send",
+  "@send": {
+    "description": "Send button"
+  },
+  
+  "profile": "Profile",
+  "@profile": {
+    "description": "Profile"
+  },
+  "editProfile": "Edit Profile",
+  "@editProfile": {
+    "description": "Edit profile"
+  },
+  "logout": "Logout",
+  "@logout": {
+    "description": "Logout button"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Language setting"
+  },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Theme setting"
+  },
+  "notifications": "Notifications",
+  "@notifications": {
+    "description": "Notifications setting"
+  },
+  "privacy": "Privacy",
+  "@privacy": {
+    "description": "Privacy setting"
+  },
+  "security": "Security",
+  "@security": {
+    "description": "Security setting"
+  },
+  
+  "online": "Online",
+  "@online": {
+    "description": "Online status"
+  },
+  "offline": "Offline",
+  "@offline": {
+    "description": "Offline status"
+  },
+  "typing": "typing...",
+  "@typing": {
+    "description": "Typing indicator"
+  },
+  
+  "error": "Error",
+  "@error": {
+    "description": "Error title"
+  },
+  "success": "Success",
+  "@success": {
+    "description": "Success title"
+  },
+  "warning": "Warning",
+  "@warning": {
+    "description": "Warning title"
+  },
+  "info": "Info",
+  "@info": {
+    "description": "Info title"
+  },
+  
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "OK button"
+  },
+  "yes": "Yes",
+  "@yes": {
+    "description": "Yes button"
+  },
+  "no": "No",
+  "@no": {
+    "description": "No button"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete button"
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "Edit button"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Save button"
+  },
+  
+  "regionEurope": "Europe",
+  "@regionEurope": {
+    "description": "Europe region"
+  },
+  "regionAsia": "Asia",
+  "@regionAsia": {
+    "description": "Asia region"
+  },
+  "regionAmerica": "America",
+  "@regionAmerica": {
+    "description": "America region"
+  },
+  "regionAfrica": "Africa",
+  "@regionAfrica": {
+    "description": "Africa region"
+  },
+  "regionOceania": "Oceania",
+  "@regionOceania": {
+    "description": "Oceania region"
+  }
+}

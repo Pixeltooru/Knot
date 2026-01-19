@@ -1,0 +1,3 @@
+        TOTAL   113684    94792    15736      152   224556    31166    15552    11706
+           TOTAL PSS:   113684            TOTAL RSS:   224556       TOTAL SWAP PSS:      152
+ 3:48:33,33 - Memory check 0 

@@ -1,0 +1,504 @@
+import 'dart:async';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:mvp/core/utils/logger.dart';
+import 'package:mvp/data/data_sources/remote/websocket_client.dart';
+import 'package:mvp/data/remote/api_service.dart';
+import '../services/storage_service_wrapper.dart';
+
+/// Сервис для WebRTC видео и аудио звонков
+class WebRTCService {
+  factory WebRTCService() => _instance;
+  WebRTCService._internal();
+  static final WebRTCService _instance = WebRTCService._internal();
+
+  WebSocketClient? _wsClient;
+  String? _currentCallTargetId;
+  ApiService? _apiClient;
+  StorageService? _storageService;
+
+  RTCPeerConnection? _peerConnection;
+  MediaStream? _localStream;
+  MediaStream? _remoteStream;
+
+  final _remoteStreamController = StreamController<MediaStream?>.broadcast();
+  Stream<MediaStream?> get remoteStream => _remoteStreamController.stream;
+
+  bool _isInitialized = false;
+  bool get isInCall => _peerConnection != null;
+
+  Map<String, dynamic>? _iceServers;
+
+  /// Инициализировать WebRTC
+  Future<void> initialize({
+    WebSocketClient? wsClient,
+    ApiService? apiClient,
+    StorageService? storageService,
+  }) async {
+    if (_isInitialized) return;
+
+    try {
+      AppLogger.i('Initializing WebRTC...', 'WebRTC');
+      _wsClient = wsClient;
+      _apiClient = apiClient;
+      _storageService = storageService;
+
+      // Загружаем ICE серверы
+      await _loadIceServers();
+
+      _isInitialized = true;
+    } catch (e) {
+      AppLogger.e('Failed to initialize WebRTC', 'WebRTC', e);
+      rethrow;
+    }
+  }
+
+  /// Загрузить ICE серверы с сервера или кэша
+  Future<void> _loadIceServers() async {
+    try {
+      // Проверяем кэш
+      if (_storageService != null) {
+        final cached = await _storageService!.getIceServers();
+        if (cached.isNotEmpty) {
+          _iceServers = {'iceServers': cached};
+          AppLogger.i('ICE servers loaded from cache', 'WebRTC');
+          return;
+        }
+      }
+
+      // Загружаем с сервера
+      if (_apiClient != null) {
+        final servers = await _apiClient!.getIceServers();
+        _iceServers = {'iceServers': servers};
+
+        // Кэшируем (servers уже List<Map<String, dynamic>>)
+        if (_storageService != null) {
+          await _storageService!.saveIceServers(servers as List<Map<String, dynamic>>);
+        }
+
+        AppLogger.i('ICE servers loaded from server', 'WebRTC');
+      } else {
+        // Fallback к дефолтным
+        _iceServers = {
+          'iceServers': [
+            {'urls': 'stun:stun.l.google.com:19302'},
+          ],
+        };
+        AppLogger.w('Using fallback ICE servers', 'WebRTC');
+      }
+    } catch (e) {
+      AppLogger.e('Failed to load ICE servers', 'WebRTC', e);
+      // Fallback к дефолтным
+      _iceServers = {
+        'iceServers': [
+          {'urls': 'stun:stun.l.google.com:19302'},
+        ],
+      };
+    }
+  }
+
+  /// Начать голосовой звонок
+  Future<void> startAudioCall(
+    String targetId, {
+    WebSocketClient? wsClient,
+  }) async {
+    if (wsClient != null) {
+      _wsClient = wsClient;
+    }
+
+    if (_wsClient == null) {
+      throw Exception(
+        'WebSocket не инициализирован. Невозможно начать звонок.',
+      );
+    }
+
+    _currentCallTargetId = targetId;
+    await _startCall(audio: true, video: false);
+  }
+
+  /// Начать видеозвонок
+  Future<void> startVideoCall(
+    String targetId, {
+    WebSocketClient? wsClient,
+  }) async {
+    if (wsClient != null) {
+      _wsClient = wsClient;
+    }
+
+    if (_wsClient == null) {
+      throw Exception(
+        'WebSocket не инициализирован. Невозможно начать звонок.',
+      );
+    }
+
+    _currentCallTargetId = targetId;
+    await _startCall(audio: true, video: true);
+  }
+
+  /// Начать звонок
+  Future<void> _startCall({required bool audio, required bool video}) async {
+    try {
+      AppLogger.i('Starting call (audio: $audio, video: $video)', 'WebRTC');
+
+      // Получаем доступ к камере/микрофону с улучшенными настройками для Android
+      final mediaConstraints = {
+        'audio':
+            audio
+                ? {
+                  'echoCancellation': true,
+                  'noiseSuppression': true,
+                  'autoGainControl': true,
+                  'sampleRate': 48000,
+                  'channelCount': 1,
+                }
+                : false,
+        'video':
+            video
+                ? {
+                  'facingMode': 'user',
+                  'width': {'ideal': 1280, 'max': 1920},
+                  'height': {'ideal': 720, 'max': 1080},
+                  'frameRate': {'ideal': 30, 'max': 30},
+                }
+                : false,
+      };
+
+      try {
+        _localStream = await navigator.mediaDevices.getUserMedia(
+          mediaConstraints,
+        );
+        AppLogger.i('Local stream obtained', 'WebRTC');
+      } catch (e) {
+        AppLogger.w(
+          'Failed to get media with ideal constraints, trying fallback',
+          'WebRTC',
+          e,
+        );
+        // Fallback с базовыми настройками
+        final fallbackConstraints = {
+          'audio': audio,
+          'video': video ? {'facingMode': 'user'} : false,
+        };
+        _localStream = await navigator.mediaDevices.getUserMedia(
+          fallbackConstraints,
+        );
+        AppLogger.i(
+          'Local stream obtained with fallback constraints',
+          'WebRTC',
+        );
+      }
+
+      // Создаем peer connection
+      _peerConnection = await createPeerConnection(
+        _iceServers ?? {'iceServers': []},
+      );
+
+      // Добавляем локальные треки
+      _localStream!.getTracks().forEach((track) {
+        _peerConnection!.addTrack(track, _localStream!);
+      });
+
+      // Слушаем события
+      _peerConnection!.onIceCandidate = (candidate) {
+        AppLogger.i('ICE candidate: ${candidate.candidate}', 'WebRTC');
+        _sendCallSignal(
+          signal: 'candidate',
+          candidate: {
+            'candidate': candidate.candidate,
+            'sdpMid': candidate.sdpMid,
+            'sdpMLineIndex': candidate.sdpMLineIndex,
+          },
+        );
+      };
+
+      _peerConnection!.onIceConnectionState = (state) {
+        AppLogger.i('ICE connection state: $state', 'WebRTC');
+      };
+
+      _peerConnection!.onTrack = (event) {
+        AppLogger.i('Remote track received', 'WebRTC');
+        if (event.streams.isNotEmpty) {
+          _remoteStream = event.streams[0];
+          _remoteStreamController.add(_remoteStream);
+        }
+      };
+
+      // Создаем offer
+      final offer = await _peerConnection!.createOffer();
+      await _peerConnection!.setLocalDescription(offer);
+
+      AppLogger.i('Offer created', 'WebRTC');
+      
+      // Проверяем WebSocket перед отправкой offer
+      if (_wsClient!.currentStatus != WebSocketStatus.connected) {
+        AppLogger.w('⚠️ WebSocket disconnected during call setup, attempting to continue...', 'WebRTC');
+        // Не бросаем исключение, пытаемся продолжить
+      }
+      
+      _sendCallSignal(signal: 'offer', sdp: offer.sdp);
+    } catch (e) {
+      AppLogger.e('Failed to start call', 'WebRTC', e);
+      await endCall();
+      rethrow;
+    }
+  }
+
+  /// Принять входящий звонок
+  Future<void> acceptCall(Map<String, dynamic> offer) async {
+    try {
+      AppLogger.i('Accepting call...', 'WebRTC');
+
+      // Получаем доступ к камере/микрофону
+      final mediaConstraints = {'audio': true, 'video': true};
+
+      _localStream = await navigator.mediaDevices.getUserMedia(
+        mediaConstraints,
+      );
+
+      // Создаем peer connection
+      _peerConnection = await createPeerConnection(
+        _iceServers ?? {'iceServers': []},
+      );
+
+      // Добавляем локальные треки
+      _localStream!.getTracks().forEach((track) {
+        _peerConnection!.addTrack(track, _localStream!);
+      });
+
+      // Настраиваем события
+      _peerConnection!.onIceCandidate = (candidate) {
+        _sendCallSignal(
+          signal: 'candidate',
+          candidate: {
+            'candidate': candidate.candidate,
+            'sdpMid': candidate.sdpMid,
+            'sdpMLineIndex': candidate.sdpMLineIndex,
+          },
+        );
+      };
+
+      _peerConnection!.onTrack = (event) {
+        if (event.streams.isNotEmpty) {
+          _remoteStream = event.streams[0];
+          _remoteStreamController.add(_remoteStream);
+        }
+      };
+
+      // Устанавливаем remote description
+      await _peerConnection!.setRemoteDescription(
+        RTCSessionDescription(offer['sdp'], offer['type']),
+      );
+
+      // Создаем answer
+      final answer = await _peerConnection!.createAnswer();
+      await _peerConnection!.setLocalDescription(answer);
+
+      AppLogger.i('Answer created', 'WebRTC');
+      _sendCallSignal(signal: 'answer', sdp: answer.sdp);
+    } catch (e) {
+      AppLogger.e('Failed to accept call', 'WebRTC', e);
+      await endCall();
+      rethrow;
+    }
+  }
+
+  /// Добавить ICE candidate
+  Future<void> addIceCandidate(Map<String, dynamic> candidate) async {
+    try {
+      if (_peerConnection != null) {
+        await _peerConnection!.addCandidate(
+          RTCIceCandidate(
+            candidate['candidate'],
+            candidate['sdpMid'],
+            candidate['sdpMLineIndex'],
+          ),
+        );
+        AppLogger.i('ICE candidate added', 'WebRTC');
+      }
+    } catch (e) {
+      AppLogger.e('Failed to add ICE candidate', 'WebRTC', e);
+    }
+  }
+
+  /// Обработать answer (alias для setRemoteDescription)
+  Future<void> handleAnswer(Map<String, dynamic> answer) async {
+    try {
+      if (_peerConnection != null) {
+        await _peerConnection!.setRemoteDescription(
+          RTCSessionDescription(answer['sdp'], answer['type']),
+        );
+        AppLogger.i('Answer handled', 'WebRTC');
+      }
+    } catch (e) {
+      AppLogger.e('Failed to handle answer', 'WebRTC', e);
+      rethrow;
+    }
+  }
+
+  /// Обработать ICE candidate (alias для addIceCandidate)
+  Future<void> handleIceCandidate(Map<String, dynamic> candidate) async {
+    await addIceCandidate(candidate);
+  }
+
+  /// Переключить камеру (фронтальная/задняя)
+  Future<void> switchCamera() async {
+    if (_localStream != null) {
+      final videoTrack = _localStream!.getVideoTracks().first;
+      await Helper.switchCamera(videoTrack);
+      AppLogger.i('Camera switched', 'WebRTC');
+    }
+  }
+
+  /// Включить/выключить микрофон
+  void toggleMicrophone(bool enabled) {
+    if (_localStream != null) {
+      _localStream!.getAudioTracks().forEach((track) {
+        track.enabled = enabled;
+      });
+      AppLogger.i('Microphone ${enabled ? 'enabled' : 'disabled'}', 'WebRTC');
+    }
+  }
+
+  /// Включить/выключить камеру
+  void toggleCamera(bool enabled) {
+    if (_localStream != null) {
+      _localStream!.getVideoTracks().forEach((track) {
+        track.enabled = enabled;
+      });
+      AppLogger.i('Camera ${enabled ? 'enabled' : 'disabled'}', 'WebRTC');
+    }
+  }
+
+  /// Получить локальный поток (для отображения)
+  MediaStream? getLocalStream() => _localStream;
+
+  /// Завершить звонок
+  Future<void> endCall() async {
+    try {
+      AppLogger.i('Ending call...', 'WebRTC');
+
+      // Сначала отключаем треки для предотвращения аудио конфликтов
+      if (_localStream != null) {
+        for (final track in _localStream!.getTracks()) {
+          try {
+            track.enabled = false;
+            await Future.delayed(
+              const Duration(milliseconds: 100),
+            ); // Даем время Android освободить аудио
+            track.stop();
+          } catch (e) {
+            AppLogger.w('Error stopping local track', 'WebRTC', e);
+          }
+        }
+        try {
+          _localStream!.dispose();
+        } catch (e) {
+          AppLogger.w('Error disposing local stream', 'WebRTC', e);
+        }
+        _localStream = null;
+      }
+
+      if (_remoteStream != null) {
+        for (final track in _remoteStream!.getTracks()) {
+          try {
+            track.enabled = false;
+            track.stop();
+          } catch (e) {
+            AppLogger.w('Error stopping remote track', 'WebRTC', e);
+          }
+        }
+        try {
+          _remoteStream!.dispose();
+        } catch (e) {
+          AppLogger.w('Error disposing remote stream', 'WebRTC', e);
+        }
+        _remoteStream = null;
+      }
+
+      // Уведомляем об отсутствии удаленного потока
+      if (!_remoteStreamController.isClosed) {
+        _remoteStreamController.add(null);
+      }
+
+      // Закрываем peer connection
+      if (_peerConnection != null) {
+        try {
+          await _peerConnection!.close();
+        } catch (e) {
+          AppLogger.w('Error closing peer connection', 'WebRTC', e);
+        }
+        _peerConnection = null;
+      }
+
+      // Сбрасываем target ID
+      _currentCallTargetId = null;
+
+      AppLogger.i('Call ended successfully', 'WebRTC');
+    } catch (e) {
+      AppLogger.e('Failed to end call', 'WebRTC', e);
+      // Принудительно очищаем все ресурсы даже при ошибке
+      _localStream = null;
+      _remoteStream = null;
+      _peerConnection = null;
+      _currentCallTargetId = null;
+    }
+  }
+
+  /// Отправить call signal через WebSocket
+  void _sendCallSignal({
+    required String signal,
+    String? sdp,
+    Map<String, dynamic>? candidate,
+  }) {
+    if (_wsClient == null || _currentCallTargetId == null) {
+      AppLogger.w('WebSocket или target ID не установлены', 'WebRTC');
+      return;
+    }
+
+    // Проверяем состояние WebSocket перед отправкой
+    if (_wsClient!.currentStatus != WebSocketStatus.connected) {
+      AppLogger.w('⚠️ Cannot send call signal: WebSocket not connected (status: ${_wsClient!.currentStatus})', 'WebRTC');
+      
+      // Для ICE кандидатов - просто логируем и пропускаем (не критично)
+      if (signal == 'candidate') {
+        AppLogger.d('🧊 ICE candidate skipped due to WebSocket disconnection', 'WebRTC');
+        return;
+      }
+      
+      // Для критичных сигналов (offer, answer) - сообщаем об ошибке
+      AppLogger.e('❌ Cannot send critical signal "$signal": WebSocket disconnected', 'WebRTC');
+      AppLogger.w('💡 Hint: Make sure WebSocket is connected before starting a call', 'WebRTC');
+      // Завершаем звонок из-за отсутствия соединения
+      endCall();
+      return;
+    }
+
+    final payload = {
+      'signal': signal,
+      if (sdp != null) 'sdp': sdp,
+      if (candidate != null) 'candidate': candidate,
+      'target_id': _currentCallTargetId,
+    };
+
+    final message = {
+      'type': 'call_signal',
+      'target': _currentCallTargetId,
+      'payload': payload,
+    };
+
+    try {
+      _wsClient!.send(message);
+      AppLogger.i('✅ Call signal sent successfully: $signal', 'WebRTC');
+    } catch (e) {
+      AppLogger.e('❌ Failed to send call signal: $e', 'WebRTC');
+      throw Exception('Ошибка отправки call signal: $e');
+    }
+  }
+
+  /// Очистить ресурсы
+  Future<void> dispose() async {
+    await endCall();
+    await _remoteStreamController.close();
+    _isInitialized = false;
+    _currentCallTargetId = null;
+  }
+}

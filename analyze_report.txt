@@ -1,0 +1,127 @@
+Analyzing mvp...                                                
+
+  error - Target of URI doesn't exist: '../../config_fallback.dart' - lib\core\api\api_config.dart:8:8 - uri_does_not_exist
+  error - Undefined name 'ConfigFallback' - lib\core\api\api_config.dart:12:32 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\core\api\api_config.dart:13:30 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\core\api\api_config.dart:16:46 - undefined_identifier
+  error - Target of URI doesn't exist: '../../config_fallback.dart' - lib\core\api\api_core.dart:7:8 - uri_does_not_exist
+  error - Undefined name 'ConfigFallback' - lib\core\api\api_core.dart:230:5 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\core\api\api_core.dart:239:31 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\core\api\api_core.dart:240:9 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\core\api\api_core.dart:241:27 - undefined_identifier
+  error - Target of URI doesn't exist: '../../features/background/services/background_websocket_service.dart' - lib\core\app\app_initializer.dart:8:8 - uri_does_not_exist
+  error - The method 'BackgroundWebSocketService' isn't defined for the type 'AppInitializer' - lib\core\app\app_initializer.dart:241:17 - undefined_method
+  error - Target of URI doesn't exist: '../transport/socketio_client.dart' - lib\core\di\service_locator.dart:5:8 - uri_does_not_exist
+  error - Target of URI doesn't exist: '../../config.dart' - lib\core\di\service_locator.dart:11:8 - uri_does_not_exist
+  error - Undefined class 'SocketIOClient' - lib\core\di\service_locator.dart:33:14 - undefined_class
+  error - Undefined class 'SocketIOClient' - lib\core\di\service_locator.dart:46:3 - undefined_class
+  error - The method 'SocketIOClient' isn't defined for the type 'ServiceLocator' - lib\core\di\service_locator.dart:77:26 - undefined_method
+  error - Undefined name 'AppConfig' - lib\core\di\service_locator.dart:108:16 - undefined_identifier
+  error - Undefined name 'AppConfig' - lib\core\di\service_locator.dart:120:76 - undefined_identifier
+  error - The name 'SocketIOClient' isn't a type, so it can't be used as a type argument - lib\core\di\service_locator.dart:267:42 - non_type_as_type_argument
+  error - The name 'SocketIOClient' isn't a type, so it can't be used as a type argument - lib\core\di\service_locator.dart:287:43 - non_type_as_type_argument
+  error - Target of URI doesn't exist: '../../config_fallback.dart' - lib\core\services\server_status_checker.dart:3:8 - uri_does_not_exist
+  error - Undefined name 'ConfigFallback' - lib\core\services\server_status_checker.dart:18:23 - undefined_identifier
+  error - Target of URI doesn't exist: '../../config.dart' - lib\core\socket\mhp2_config_helper.dart:1:8 - uri_does_not_exist
+  error - Undefined name 'AppConfig' - lib\core\socket\mhp2_config_helper.dart:25:21 - undefined_identifier
+  error - Undefined name 'AppConfig' - lib\core\socket\mhp2_config_helper.dart:102:30 - undefined_identifier
+   info - Library names are not necessary - lib\core\socket\socket.dart:38:9 - unnecessary_library_name
+  error - The name 'SocketEvent' is defined in the libraries 'package:knot/core/socket/socket_service.dart' and 'package:knot/core/socket/mhp2_socket_service.dart' - lib\core\socket\socket.dart:48:8 - ambiguous_export
+  error - The getter 'newMessage' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_manager.dart:131:20 - undefined_getter
+  error - The getter 'userOnline' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_manager.dart:142:20 - undefined_getter
+  error - The getter 'userOffline' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_manager.dart:147:20 - undefined_getter
+  error - The getter 'userTyping' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_manager.dart:161:20 - undefined_getter
+  error - The getter 'userStoppedTyping' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_manager.dart:167:20 - undefined_getter
+  error - The getter 'notification' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_manager.dart:218:36 - undefined_getter
+  error - The getter 'authenticated' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_service.dart:133:32 - undefined_getter
+  error - The getter 'authError' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_service.dart:142:32 - undefined_getter
+  error - The getter 'sendMessage' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_service.dart:241:23 - undefined_getter
+  error - The getter 'stopTyping' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_service.dart:248:56 - undefined_getter
+  error - The getter 'newMessage' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_service.dart:316:30 - undefined_getter
+  error - The getter 'newMessage' isn't defined for the type 'SocketEvents' - lib\core\socket\socket_service.dart:319:53 - undefined_getter
+warning - The value of the local variable 'caller' isn't used - lib\core\utils\logger.dart:257:13 - unused_local_variable
+warning - The value of the local variable 'dataStr' isn't used - lib\core\utils\logger.dart:258:13 - unused_local_variable
+  error - Target of URI doesn't exist: '../../config_fallback.dart' - lib\data\remote\api_service.dart:7:8 - uri_does_not_exist
+  error - Undefined name 'ConfigFallback' - lib\data\remote\api_service.dart:52:9 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\data\remote\api_service.dart:54:32 - undefined_identifier
+   info - Empty catch block - lib\domain\services\storage_service.dart:783:17 - empty_catches
+warning - Unused import: 'dart:convert' - lib\domain\services\unified_push_handler.dart:6:8 - unused_import
+  error - Target of URI doesn't exist: '../../core/transport/socketio_client.dart' - lib\domain\services\webrtc_service.dart:5:8 - uri_does_not_exist
+  error - Undefined class 'SocketIOClient' - lib\domain\services\webrtc_service.dart:67:3 - undefined_class
+  error - Undefined class 'SocketIOClient' - lib\domain\services\webrtc_service.dart:165:14 - undefined_class
+warning - The operand must be 'null', so the condition is always 'true' - lib\features\avatar\services\avatar_service.dart:144:15 - unnecessary_null_comparison
+  error - Target of URI doesn't exist: '../../../data/data_sources/remote/websocket_client.dart' - lib\features\background\services\background_launcher.dart:10:8 - uri_does_not_exist
+  error - Target of URI doesn't exist: '../../../config_fallback.dart' - lib\features\background\services\background_launcher.dart:12:8 - uri_does_not_exist
+  error - Undefined class 'WebSocketClient' - lib\features\background\services\background_launcher.dart:26:15 - undefined_class
+  error - Undefined class 'WebSocketClient' - lib\features\background\services\background_launcher.dart:37:10 - undefined_class
+  error - Undefined name 'ConfigFallback' - lib\features\background\services\background_launcher.dart:60:19 - undefined_identifier
+  error - The method 'WebSocketClient' isn't defined for the type 'BackgroundLauncher' - lib\features\background\services\background_launcher.dart:75:19 - undefined_method
+  error - Target of URI doesn't exist: 'config.dart' - lib\main.dart:17:8 - uri_does_not_exist
+  error - Undefined name 'AppConfig' - lib\main.dart:420:14 - undefined_identifier
+  error - Undefined name 'AppConfig' - lib\main.dart:677:74 - undefined_identifier
+warning - The value of the field '_ref' isn't used - lib\presentation\providers\auth_provider.dart:85:13 - unused_field
+  error - Target of URI doesn't exist: '../../core/transport/socketio_client.dart' - lib\presentation\providers\call_provider.dart:6:8 - uri_does_not_exist
+  error - Undefined class 'SocketIOClient' - lib\presentation\providers\call_provider.dart:115:9 - undefined_class
+warning - The value of the local variable 'wsClient' isn't used - lib\presentation\providers\message_provider.dart:371:13 - unused_local_variable
+  error - Target of URI doesn't exist: '../../data/data_sources/remote/websocket_client.dart' - lib\presentation\providers\socketio_provider.dart:2:8 - uri_does_not_exist
+  error - The name 'WebSocketClient' isn't a type, so it can't be used as a type argument - lib\presentation\providers\socketio_provider.dart:5:35 - non_type_as_type_argument
+  error - The function 'WebSocketClient' isn't defined - lib\presentation\providers\socketio_provider.dart:6:10 - undefined_function
+  error - The name 'WebSocketStatus' isn't a type, so it can't be used as a type argument - lib\presentation\providers\socketio_provider.dart:10:47 - non_type_as_type_argument
+warning - The value of the field '_ref' isn't used - lib\presentation\providers\status_provider.dart:96:13 - unused_field
+warning - The declaration '_handleStatusChange' isn't referenced - lib\presentation\providers\status_provider.dart:250:8 - unused_element
+warning - The declaration '_handleTypingEvent' isn't referenced - lib\presentation\providers\status_provider.dart:276:8 - unused_element
+warning - The declaration '_handleReadStatus' isn't referenced - lib\presentation\providers\status_provider.dart:304:8 - unused_element
+  error - Target of URI doesn't exist: '../../core/transport/socketio_client.dart' - lib\presentation\providers\webrtc_provider.dart:4:8 - uri_does_not_exist
+  error - Undefined class 'SocketIOClient' - lib\presentation\providers\webrtc_provider.dart:58:9 - undefined_class
+  error - Target of URI doesn't exist: '../../../../config_fallback.dart' - lib\presentation\screens\auth\widgets\server_selector.dart:3:8 - uri_does_not_exist
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:26:25 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:27:26 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:35:11 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:41:20 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:69:43 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:101:34 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:102:34 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:103:38 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:104:24 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:198:27 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\auth\widgets\server_selector.dart:199:27 - undefined_identifier
+  error - Target of URI doesn't exist: '../../../config.dart' - lib\presentation\screens\call\call_screen.dart:9:8 - uri_does_not_exist
+warning - The value of the local variable 'wsNotifier' isn't used - lib\presentation\screens\call\call_screen.dart:53:13 - unused_local_variable
+  error - Undefined name 'AppConfig' - lib\presentation\screens\call\call_screen.dart:62:18 - undefined_identifier
+warning - Dead code - lib\presentation\screens\chat\chat_screen.dart:217:16 - dead_code
+warning - The declaration '_buildKeyLoadingOverlay' isn't referenced - lib\presentation\screens\chat\chat_screen.dart:1458:10 - unused_element
+  error - Target of URI doesn't exist: '../../../config.dart' - lib\presentation\screens\chat\group_info_screen.dart:9:8 - uri_does_not_exist
+  error - Undefined name 'AppConfig' - lib\presentation\screens\chat\group_info_screen.dart:40:42 - undefined_identifier
+  error - Undefined name 'ConnectionStatus' - lib\presentation\screens\main\main_hello_screen.dart:189:62 - undefined_identifier
+  error - Undefined class 'SocketIOConnectionState' - lib\presentation\screens\main\tabs\contacts_tab.dart:319:55 - undefined_class
+  error - Undefined name 'ConnectionStatus' - lib\presentation\screens\main\tabs\contacts_tab.dart:320:43 - undefined_identifier
+  error - Undefined name 'ConnectionStatus' - lib\presentation\screens\main\tabs\contacts_tab.dart:321:44 - undefined_identifier
+  error - Undefined name 'ConnectionStatus' - lib\presentation\screens\main\telegram_main_screen.dart:956:62 - undefined_identifier
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\screens\settings\logs_viewer_screen.dart:604:26 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\screens\settings\logs_viewer_screen.dart:645:28 - use_build_context_synchronously
+  error - Target of URI doesn't exist: '../../../config_fallback.dart' - lib\presentation\screens\settings\region_settings_screen.dart:3:8 - uri_does_not_exist
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:28:28 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:36:25 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:37:26 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:50:29 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:64:11 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:70:20 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:141:34 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:142:34 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\region_settings_screen.dart:149:39 - undefined_identifier
+  error - Undefined class 'ServerConfig' - lib\presentation\screens\settings\region_settings_screen.dart:165:14 - undefined_class
+  error - Target of URI doesn't exist: '../../../config_fallback.dart' - lib\presentation\screens\settings\server_settings_screen.dart:3:8 - uri_does_not_exist
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:28:28 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:36:25 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:37:26 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:50:29 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:64:11 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:70:20 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:141:34 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:142:34 - undefined_identifier
+  error - Undefined name 'ConfigFallback' - lib\presentation\screens\settings\server_settings_screen.dart:149:39 - undefined_identifier
+  error - Undefined class 'ServerConfig' - lib\presentation\screens\settings\server_settings_screen.dart:165:14 - undefined_class
+  error - Target of URI doesn't exist: 'presentation/screens/transport_test_screen.dart' - lib\router.dart:32:8 - uri_does_not_exist
+  error - The name 'TransportTestScreen' isn't a class - lib\router.dart:254:44 - creation_with_non_type
+warning - The left operand can't be null, so the right operand is never executed - lib\services\fcm_handler.dart:206:80 - dead_null_aware_expression
+
