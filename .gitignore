@@ -7,6 +7,28 @@
 .buildlog/
 .history
 
+# Project specific ignores
+logs/
+build/
+.vscode/
+.idea/
+.dart_tool/
+.flutter-plugins-dependencies
+.metadata
+.env.web
+.flutterconfig
+*.iml
+nuget.exe
+pubspec.lock
+firebase.json
+
+# Platform folders to ignore
+ios/
+android/
+linux/
+windows/
+web/
+
 
 
 # Flutter repo-specific
